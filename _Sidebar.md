@@ -3,6 +3,7 @@
 ### 📖 Documentation
 - [[Home]]
 - [[MileStone]]
+- [[Consideration]]
 
 ### 🏗️ Architecture
 - [[System Design]]
