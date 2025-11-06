@@ -9,3 +9,17 @@
 ### PostgreSQL MVCC ?
 PostgreSQL 이 MVCC 때문에 동시성에 강하다던데  
 MVCC 는 무엇이길래?
+
+
+### DB - User Table 의 id에 BIGSERIAL 을 쓴 이유
+| 관점 | BIGSERIAL | UUIDv4 | UUIDv7 |
+|------|-----------|--------|---------|
+| 성능 (INSERT) | 빠름 | 느림 (-2.5%) | 비슷 |
+| 저장소 | 8 bytes | 16 bytes | 16 bytes |
+| 인덱싱 효율 | 최고 (sequential) | 최악 (random scatter) | 최고 (temporal ordering) |
+| 분산 시스템 | 어려움 (중앙 조정 필요) | 쉬움 (collision 확률 무시) | 쉬움 |
+| 범위 (고갈 시간) | 175년+ | 거의 무한 | 거아 무한 |  
+
+BIGSERIAL 의 경우 단일 primary database에서 centralized sequence로 관리되므로 충돌 없이 최고 성능을 제공하기 때문.
+UUIDv7 의 경우 충돌에서 완전히 자유로워지지만 replica DB 를 쓰지 않는 환경에서는 쓰는게 무의미하다.
+
