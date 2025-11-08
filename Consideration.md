@@ -23,3 +23,7 @@ MVCC 는 무엇이길래?
 BIGSERIAL 의 경우 단일 primary database에서 centralized sequence로 관리되므로 충돌 없이 최고 성능을 제공하기 때문.
 UUIDv7 의 경우 충돌에서 완전히 자유로워지지만 replica DB 를 쓰지 않는 환경에서는 쓰는게 무의미하다.
 
+### 좌석 예약 및 조회
+   좌석 예약 컨트롤러 따로  
+   좌석 조회 컨트롤러 따로  -> SOLID !! Segregation of Concern !
+
