@@ -8,7 +8,7 @@
 ### **Phase 2: Core Booking Features**
 - [ ] 좌석 조회 및 상태 확인 API
 - [ ] 좌석 예약 기능 (트랜잭션 처리)
-- [x] 기본적인 DB 테이블 설계 (251109)
+- [x] 기본적인 DB 테이블 설계 (✅ 251109)
 - [ ] 예약 취소 및 시간 만료 처리
 
 ### **Phase 3: Redis Caching Integration**
