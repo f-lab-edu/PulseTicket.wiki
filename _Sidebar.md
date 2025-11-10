@@ -4,6 +4,9 @@
 - [[Home]]
 - [[MileStone]]
 - [[Consideration]]
+#### ⏱️ Consideration
+- [[Consideration1]]
+- [[Consideration2]]
 
 ### 🏗️ Architecture
 - [[System Design]]
