@@ -1,1 +1,2 @@
 - [ ] Factory method pattern 으로 Controller 에서 사용할 service 구현체 설정하기 
+- [ ] Factory 에서 어떤 서비스를 사용할지와 어떤 db 를 사용할지 설정할 수 있게 만들기
