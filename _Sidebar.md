@@ -5,8 +5,8 @@
 - [[MileStone]]
 - [[Consideration]]
 #### ⏱️ Consideration
-- [[Consideration1]]
-- [[Consideration2]]
+- [[ProjectConsideration]]
+- [[CodingConsideration]]
 
 ### 🏗️ Architecture
 - [[System Design]]
