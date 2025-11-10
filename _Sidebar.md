@@ -3,7 +3,9 @@
 ### 📖 Documentation
 - [[Home]]
 - [[MileStone]]
-#### ⏱️ Consideration
+- [[What I wanna do]]
+
+## ⏱️ Consideration
 - [[ProjectConsideration]]
 - [[CodingConsideration]]
 
