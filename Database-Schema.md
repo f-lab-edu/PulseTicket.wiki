@@ -4,7 +4,7 @@
 |---------------|-----------------------------------|----------------------------|
 | id            | BIGSERIAL PK                      | 사용자 고유 식별자         |
 | username      | VARCHAR(50) UNIQUE NOT NULL       | REST API 인증용 로그인명   |
-| password_hash | VARCHAR(255) NOT NULL             | bcrypt/Argon2 해싱 비밀번호|
+| password_hash | VARCHAR(255) NOT NULL             | Argon2id 해싱 비밀번호|
 | created_at    | TIMESTAMP DEFAULT CURRENT_TIMESTAMP | 계정 생성 시간           |
 
 ***
