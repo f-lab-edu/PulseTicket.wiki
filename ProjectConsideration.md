@@ -28,7 +28,7 @@ UUIDv7 의 경우 충돌에서 완전히 자유로워지지만 replica DB 를 �
    좌석 조회 컨트롤러 따로  -> SOLID !! Segregation of Concern !
 
 
-### Reservation 이 expired 되면서 seats 가 availble 하게 업데이트 할때의 방법
+### Reservation 이 expired 되면서 Seat 가 available 하게 업데이트 할때의 방법
 
 1. Redis TTL 자동 만료   
 2. Spring Scheduler  
