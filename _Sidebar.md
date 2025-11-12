@@ -8,6 +8,7 @@
 ## ⏱️ Consideration
 - [[ProjectConsideration]]
 - [[CodingConsideration]]
+- [[Functions]]
 
 ### 🏗️ Architecture
 - [[System Design]]
