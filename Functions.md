@@ -33,12 +33,13 @@ res : true / false
 
 
 ### 좌석 예약
+#### 좌석 예약 (book)
 req : username, password, event id, seat number  
 res : true / false, reservation id (if true)  
 
 
 ### 결제 
 
-#### 특정 예약 결제
+#### 특정 예약 결제 (payForReservation)
 req : username + password (권한 증명), reservation id  
 res : true / false  
