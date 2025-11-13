@@ -15,7 +15,7 @@ res : true / false
 
 #### 특정 사용자에 대한 예약 조회 (inquiryUserReservations)
 req : username, password  
-res : reservation id, reservation status  
+res : Lists of (reservation id, reservation status)
 
 ### 유저 조회 및 생성
 
