@@ -9,6 +9,7 @@
 - [[ProjectConsideration]]
 - [[CodingConsideration]]
 - [[Functions]]
+- [[Problems]]
 
 ### 🏗️ Architecture
 - [[System Design]]
@@ -27,7 +28,3 @@
 ### 🧪 Testing
 - [[Load Testing]]
 - [[Performance Analysis]]
-
-### 📋 Development
-- [[Milestones]]
-- [[Contributing]]
