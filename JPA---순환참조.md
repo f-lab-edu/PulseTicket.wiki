@@ -104,7 +104,14 @@ public class User extends BaseEntity {
 
 #### 방법3 : DTO 패턴 사용 
 
-엔티티를 직접 리턴하지 않고 
+엔티티를 직접 리턴하지 않고 DTO 를 새로 만든다음   
+JPA 에서 불러온 List<reservation> 를 가지고 그걸 DTO 로 변환하면  
+순환이 거기서 끝나버린다. 
+
+또 이 방법은 필요한 데이터만 가져올 수가 있다.  
+
+이 방법이 제일 좋은 것 같다.
+
 
 
 
