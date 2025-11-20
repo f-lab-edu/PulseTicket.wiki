@@ -9,7 +9,9 @@
 - [[ProjectConsideration]]
 - [[CodingConsideration]]
 - [[Functions]]
-- [[Problems]]
+
+## 🐛 Problems
+- [[Problem - JPA]]
 
 ### 🏗️ Architecture
 - [[System Design]]
