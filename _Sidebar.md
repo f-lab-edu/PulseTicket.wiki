@@ -11,7 +11,7 @@
 - [[Functions]]
 
 ## 🐛 Problems
-- [[JPA - 순환참조]]
+- [[JPA \- 순환참조]]
 
 ### 🏗️ Architecture
 - [[System Design]]
