@@ -9,3 +9,11 @@
 
 - [x] Docker 의 특정 컨테이너 로그를 잘 보게 해주는 프로그램은 없나 ?
    -> Grafana + Loki + Promtail
+
+- [ ] log.info 기능을 가지는 AOP 설정 (메서드 실행 자동 로깅)
+```
+  >>> [ENTER] UserManagementService.getValidUser
+  >>> [ENTER] UserRepository.findByLoginId
+  <<< [EXIT] UserRepository.findByLoginId
+  <<< [EXIT] UserManagementService.getValidUser
+```
