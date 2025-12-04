@@ -226,32 +226,6 @@ this.testReservation = this.reservationRepository.save(
 이 코드는 이 문제를 살펴볼 테스트코드인데, 나중에 차근차근 이해해야겠다.
 
 ```java
-package personnel.jupitorsendsme.pulseticket.intergration;
-
-import static org.assertj.core.api.Assertions.*;
-
-import java.math.BigDecimal;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.domain.EntityScan;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
-import org.springframework.test.context.ActiveProfiles;
-
-import jakarta.persistence.EntityManager;
-import lombok.RequiredArgsConstructor;
-import personnel.jupitorsendsme.pulseticket.entity.Event;
-import personnel.jupitorsendsme.pulseticket.entity.Reservation;
-import personnel.jupitorsendsme.pulseticket.entity.Seat;
-import personnel.jupitorsendsme.pulseticket.entity.User;
-import personnel.jupitorsendsme.pulseticket.repository.EventRepository;
-import personnel.jupitorsendsme.pulseticket.repository.ReservationRepository;
-import personnel.jupitorsendsme.pulseticket.repository.SeatRepository;
-import personnel.jupitorsendsme.pulseticket.repository.UserRepository;
-
 /**
  * JPA 1차 캐시 동작 증명 테스트
  * Reservation.reserve()로 생성한 엔티티는 user, seat, event가 NULL인 상태로 영속화됨
@@ -446,5 +420,71 @@ public class ReservationFirstLevelCacheTest {
 	}
 }
 ```
+
+
+어쨌든 이 일의 발단은 어떤 엔티티가 다른 엔티티를 멤버로 가져서 참조할때,
+그 엔티티의 id 를 불러올때 쿼리가 생기느냐 였다.
+
+근데 프록시에서 id 자체만 가져오는 건 따로 select 문이 생성되지 않았다. 테스트 결과.
+테스트 코드는 다음과 같다.
+
+```
+
+@DataJpaTest
+@ActiveProfiles("test")
+@RequiredArgsConstructor(onConstructor_ = @Autowired)
+public class ProxyTest {
+
+	private final TestEntityManager entityManager;
+	private final EventRepository eventRepository;
+	private final SeatRepository seatRepository;
+
+	/**
+	 * getId() 호출 시 프록시가 초기화되는지 확인
+	 */
+	@Test
+	void testProxyGetId() {
+		// 준비
+		Event event = eventRepository.save(Event.builder()
+			.name("Test Event")
+			.totalSeats(10)
+			.ticketPrice(BigDecimal.valueOf(10000))
+			.build());
+
+		Seat seat = seatRepository.save(Seat.builder()
+			.event(event)
+			.seatNumber(1)
+			.build());
+
+		entityManager.flush();
+		entityManager.clear();
+
+		// 실행
+		Seat foundSeat = seatRepository.findById(seat.getId()).get();
+
+		System.out.println("=== Seat 조회 완료 ===");
+		System.out.println("Event 프록시 클래스: " + foundSeat.getEvent().getClass());
+
+		System.out.println("=== getId() 호출 시작 ===");
+		Long eventId = foundSeat.getEvent().getId();
+		System.out.println("=== getId() 호출 완료 ===");
+		System.out.println("Event ID: " + eventId);
+		System.out.println("=== getTotalSeats() 호출 시작 ===");
+		foundSeat.getEvent().getTotalSeats();
+		System.out.println("=== getTotalSeats() 호출 완료 ===");
+
+		assertThat(eventId).isEqualTo(event.getId());
+	}
+}
+
+
+```
+
+실행 결과를 보면
+
+<img width="828" height="616" alt="Screenshot 2025-12-04 at 11 45 21 AM" src="https://github.com/user-attachments/assets/3b38b7cb-e776-4df3-ac77-ac089800becf" />
+
+그렇다. getId 만 하면 호출이 안된다.
+그러니까 내가 맨처음에 걱정한 성능 걱정은 적어도 이 부분에서는 안해도 되는 것이었다...
 
 
