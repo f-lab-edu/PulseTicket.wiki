@@ -428,8 +428,7 @@ public class ReservationFirstLevelCacheTest {
 근데 프록시에서 id 자체만 가져오는 건 따로 select 문이 생성되지 않았다. 테스트 결과.
 테스트 코드는 다음과 같다.
 
-```
-
+```java
 @DataJpaTest
 @ActiveProfiles("test")
 @RequiredArgsConstructor(onConstructor_ = @Autowired)
