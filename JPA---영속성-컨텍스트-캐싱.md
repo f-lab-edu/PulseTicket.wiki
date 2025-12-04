@@ -223,3 +223,228 @@ this.testReservation = this.reservationRepository.save(
 일단은 당장에는 원래 상태로, 그러니까 엔티티를 저장해서 id 를 가져오는 방향으로 해야겠다.
 
 
+이 코드는 이 문제를 살펴볼 테스트코드인데, 나중에 차근차근 이해해야겠다.
+
+```java
+package personnel.jupitorsendsme.pulseticket.intergration;
+
+import static org.assertj.core.api.Assertions.*;
+
+import java.math.BigDecimal;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.domain.EntityScan;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+import org.springframework.test.context.ActiveProfiles;
+
+import jakarta.persistence.EntityManager;
+import lombok.RequiredArgsConstructor;
+import personnel.jupitorsendsme.pulseticket.entity.Event;
+import personnel.jupitorsendsme.pulseticket.entity.Reservation;
+import personnel.jupitorsendsme.pulseticket.entity.Seat;
+import personnel.jupitorsendsme.pulseticket.entity.User;
+import personnel.jupitorsendsme.pulseticket.repository.EventRepository;
+import personnel.jupitorsendsme.pulseticket.repository.ReservationRepository;
+import personnel.jupitorsendsme.pulseticket.repository.SeatRepository;
+import personnel.jupitorsendsme.pulseticket.repository.UserRepository;
+
+/**
+ * JPA 1차 캐시 동작 증명 테스트
+ * Reservation.reserve()로 생성한 엔티티는 user, seat, event가 NULL인 상태로 영속화됨
+ * findById()로 FETCH JOIN을 해도 1차 캐시 때문에 NULL 상태 유지됨
+ * EntityManager.clear() 후에는 제대로 로드됨
+ */
+@DataJpaTest
+@ActiveProfiles("test")
+@EntityScan("personnel.jupitorsendsme.pulseticket.entity")
+@EnableJpaRepositories("personnel.jupitorsendsme.pulseticket.repository")
+@RequiredArgsConstructor(onConstructor_ = @Autowired)
+public class ReservationFirstLevelCacheTest {
+
+	private final UserRepository userRepository;
+	private final EventRepository eventRepository;
+	private final SeatRepository seatRepository;
+	private final ReservationRepository reservationRepository;
+	private final EntityManager entityManager;
+
+	private User testUser;
+	private Event testEvent;
+	private Seat testSeat;
+	private Long savedReservationId;
+
+	@BeforeEach
+	void setUp() {
+		// 테스트 데이터 초기화
+		reservationRepository.deleteAll();
+		seatRepository.deleteAll();
+		eventRepository.deleteAll();
+		userRepository.deleteAll();
+
+		// 테스트 사용자 생성
+		testUser = userRepository.save(
+			User.builder()
+				.loginId("test-user")
+				.passwordHash("test-hash")
+				.build()
+		);
+
+		// 테스트 이벤트 생성
+		testEvent = eventRepository.save(
+			Event.builder()
+				.name("Test Event")
+				.totalSeats(10)
+				.ticketPrice(BigDecimal.valueOf(50000))
+				.build()
+		);
+
+		// 테스트 좌석 생성
+		testSeat = seatRepository.save(
+			Seat.builder()
+				.event(testEvent)
+				.eventId(testEvent.getId())
+				.seatNumber(1)
+				.status(Seat.SeatStatus.AVAILABLE)
+				.build()
+		);
+	}
+
+	@Test
+	@DisplayName("1차 캐시 문제 증명: save() 후 findById()로 조회해도 연관관계 NULL")
+	void testFirstLevelCache_RelationsAreNull() {
+		// Reservation 생성 및 저장 (user, seat, event는 NULL로 저장됨)
+		Reservation reservation = Reservation.reserve(testUser, testSeat);
+
+		// 저장 전 상태 확인
+		assertThat(reservation.getUser()).isNull();
+		assertThat(reservation.getEvent()).isNull();
+		assertThat(reservation.getSeat()).isNull();
+
+		// 저장
+		Reservation savedReservation = reservationRepository.save(reservation);
+		savedReservationId = savedReservation.getId();
+
+		// 저장 후에도 user, seat, event는 NULL
+		assertThat(savedReservation.getId()).isNotNull();
+		assertThat(savedReservation.getUser()).isNull();
+		assertThat(savedReservation.getEvent()).isNull();
+		assertThat(savedReservation.getSeat()).isNull();
+
+		System.out.println("\n========== FETCH JOIN 쿼리 실행 예정 ==========");
+
+		// FETCH JOIN으로 조회
+		Reservation foundReservation = reservationRepository.findById(savedReservationId)
+			.orElseThrow();
+
+		System.out.println("========== FETCH JOIN 쿼리 실행 완료 ==========\n");
+
+		// 1차 캐시 때문에 여전히 NULL!
+		assertThat(foundReservation.getId()).isEqualTo(savedReservationId);
+		assertThat(foundReservation.getUser()).as("1차 캐시 때문에 user는 여전히 NULL").isNull();
+		assertThat(foundReservation.getEvent()).as("1차 캐시 때문에 event는 여전히 NULL").isNull();
+		assertThat(foundReservation.getSeat()).as("1차 캐시 때문에 seat는 여전히 NULL").isNull();
+
+		// FK는 제대로 저장됨
+		assertThat(foundReservation.getUserId()).isEqualTo(testUser.getId());
+		assertThat(foundReservation.getEventId()).isEqualTo(testEvent.getId());
+		assertThat(foundReservation.getSeatId()).isEqualTo(testSeat.getId());
+	}
+
+	@Test
+	@DisplayName("1차 캐시 clear() 후 조회하면 연관관계 제대로 로드됨")
+	void testFirstLevelCache_RelationsLoadedAfterClear() {
+		// Reservation 생성 및 저장
+		Reservation reservation = Reservation.reserve(testUser, testSeat);
+		Reservation savedReservation = reservationRepository.save(reservation);
+		savedReservationId = savedReservation.getId();
+
+		// 저장 직후에는 NULL
+		assertThat(savedReservation.getEvent()).isNull();
+		assertThat(savedReservation.getSeat()).isNull();
+
+		System.out.println("\n========== EntityManager.clear() 실행 ==========");
+
+		// 1차 캐시 비우기
+		entityManager.clear();
+
+		System.out.println("========== FETCH JOIN 쿼리 실행 예정 ==========");
+
+		// 다시 조회
+		Reservation foundReservation = reservationRepository.findById(savedReservationId)
+			.orElseThrow();
+
+		System.out.println("========== FETCH JOIN 쿼리 실행 완료 ==========\n");
+
+		// clear() 후에는 제대로 로드됨!
+		assertThat(foundReservation.getId()).isEqualTo(savedReservationId);
+		assertThat(foundReservation.getUser()).as("clear() 후에는 user가 로드됨").isNotNull();
+		assertThat(foundReservation.getEvent()).as("clear() 후에는 event가 로드됨").isNotNull();
+		assertThat(foundReservation.getSeat()).as("clear() 후에는 seat가 로드됨").isNotNull();
+
+		// 실제 값도 확인
+		assertThat(foundReservation.getUser().getId()).isEqualTo(testUser.getId());
+		assertThat(foundReservation.getEvent().getId()).isEqualTo(testEvent.getId());
+		assertThat(foundReservation.getSeat().getId()).isEqualTo(testSeat.getId());
+		assertThat(foundReservation.getEvent().getName()).isEqualTo("Test Event");
+	}
+
+	@Test
+	@DisplayName("ID 필드는 save() 후 즉시 업데이트되는 이유: 미초기화 상태였기 때문")
+	void testIdField_UpdatedImmediatelyAfterSave() {
+		// Reservation 생성 (id는 null이지만 "미초기화" 상태)
+		Reservation reservation = Reservation.reserve(testUser, testSeat);
+
+		// 저장 전 ID는 NULL
+		assertThat(reservation.getId()).isNull();
+
+		// 저장
+		Reservation savedReservation = reservationRepository.save(reservation);
+
+		// 저장 후 ID는 즉시 업데이트됨 (같은 객체 인스턴스)
+		assertThat(savedReservation.getId()).isNotNull();
+		assertThat(reservation.getId()).as("같은 객체 인스턴스이므로 원본 객체의 ID도 업데이트됨")
+			.isEqualTo(savedReservation.getId());
+
+		// 하지만 연관관계는 여전히 NULL (명시적으로 NULL로 초기화되었기 때문)
+		assertThat(savedReservation.getEvent()).isNull();
+		assertThat(savedReservation.getSeat()).isNull();
+	}
+
+	@Test
+	@DisplayName("같은 트랜잭션 내에서 여러 번 조회해도 같은 인스턴스 반환 (1차 캐시 동작)")
+	void testFirstLevelCache_SameInstanceReturned() {
+		// Reservation 생성 및 저장
+		Reservation reservation = Reservation.reserve(testUser, testSeat);
+		reservationRepository.save(reservation);
+		savedReservationId = reservation.getId();
+
+		// 첫 번째 조회
+		Reservation first = reservationRepository.findById(savedReservationId)
+			.orElseThrow();
+
+		// 두 번째 조회
+		Reservation second = reservationRepository.findById(savedReservationId)
+			.orElseThrow();
+
+		// 같은 인스턴스 반환 (1차 캐시)
+		assertThat(first).isSameAs(second);
+		assertThat(first.getEvent()).isNull();
+		assertThat(second.getEvent()).isNull();
+
+		// clear() 후 조회
+		entityManager.clear();
+		Reservation third = reservationRepository.findById(savedReservationId)
+			.orElseThrow();
+
+		// 다른 인스턴스이며, 연관관계가 제대로 로드됨
+		assertThat(first).isNotSameAs(third);
+		assertThat(third.getEvent()).isNotNull();
+		assertThat(third.getSeat()).isNotNull();
+	}
+}
+```
+
+
