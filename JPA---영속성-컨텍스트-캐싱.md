@@ -203,7 +203,15 @@ Optional<Reservation> findByIdWithRelations(@Param("id") Long reservationId);
 도대체 왜 그럴까??
 
 
-# JPA 영속성
+# JPA 1차 캐시 동작
+
+setUp 에서
+```java
+this.testReservation = this.reservationRepository.save(
+	Reservation.reserve(this.testUser, this.testSeat)
+);
+```
+이 부분에서 먼저 testReservation 에 User, Event, Null 이 비어진 상태로 생성이 된다.
 
 
 
