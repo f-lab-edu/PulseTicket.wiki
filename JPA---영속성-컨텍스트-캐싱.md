@@ -214,5 +214,12 @@ this.testReservation = this.reservationRepository.save(
 이 부분에서 먼저 testReservation 에 User, Event, Null 이 비어진 상태로 생성이 된다.
 
 
+---
+
+지금 할게 아닌 것 같다.
+
+한 f key column 을 따로 관리하는 전략을 쓰지 말고 (물론 나중에 최적화를 위해서 쓸 수도 있겠지만)
+
+일단은 당장에는 원래 상태로, 그러니까 엔티티를 저장해서 id 를 가져오는 방향으로 해야겠다.
 
 
