@@ -11,8 +11,6 @@
 - [[Functions]]
 
 ## 🐛 Problems
-- [[JPA \- 순환참조]]
-- [[JPA \- 영속성 컨텍스트 캐싱]]
 
 ### 🏗️ Architecture
 - [[System Design]]
